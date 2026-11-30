@@ -1,5 +1,7 @@
 # BurstMerge Android HDR — RAW Integration
 
+**简体中文** | [English](README.en.md)
+
 本项目是 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 的 Android 移植与精简，聚焦 CPU Bayer RAW HDR 对齐和融合。上游算法具有多帧融合基础；当前 Android 和 C 接口已完成双帧、固定 ISO 的接入与测试。开发者可参考上游流程，按需求在源码基础上扩展其他帧数并进行测试评估。
 
 当前以实际快门时间较短的帧为参考，完成 Standard 局部配准与 Spatial 鲁棒融合。输入使用同一镜头、光学设置和裁切范围。输出为线性 Float32 Bayer，0 为黑，1 为参考帧标称白。保留负值和高光余量。配准失败时仍返回可读的短帧与回退原因。

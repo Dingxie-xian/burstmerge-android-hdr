@@ -21,10 +21,11 @@ def main():
     if not args.artifact.is_file():
         parser.error("Build the corresponding AAR or APK first")
     root = Path(__file__).resolve().parents[1]
-    names = ["gradlew", "gradlew.bat", ".gitignore", ".gitattributes", "LICENSE", "README.md",
-             "THIRD_PARTY_LICENSES.md", "docs/VALIDATION.md", "tools/package_source.py", "tools/benchmark_android.py"]
+    names = ["gradlew", "gradlew.bat", ".gitignore", ".gitattributes", "LICENSE", "README.md", "README.zh-CN.md",
+             "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LICENSES.en.md", "docs/VALIDATION.md", "docs/VALIDATION.en.md",
+             "tools/package_source.py", "tools/benchmark_android.py"]
     names += ["burstmerge-android/" + name for name in (
-        "build.gradle", "settings.gradle", "consumer-rules.pro", "README.md", "THIRD_PARTY_LICENSES.md",
+        "build.gradle", "settings.gradle", "consumer-rules.pro", "README.md", "README.en.md", "THIRD_PARTY_LICENSES.md",
     )]
     folders = ("gradle", "burstmerge-android/src", "src/main/cpp/burstmerge", "src/main/cpp/jni",
                "src/test/cpp", "vendor/burstmerge", "vendor/android-ndk-r28c")
