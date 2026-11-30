@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.library' version '8.11.1'
+}
+
+def licenseAssets = layout.buildDirectory.dir('generated/licenseAssets')
+def licensePaths = [
+    'LICENSE', 'THIRD_PARTY_LICENSES.md',
+    'vendor/burstmerge/LICENSE', 'vendor/burstmerge/UPSTREAM.md',
+    'vendor/android-ndk-r28c/NOTICE', 'vendor/android-ndk-r28c/NOTICE.toolchain'
+]
+def prepareLegalDocuments = tasks.register('prepareLegalDocuments') {
+    def sourceRoot = projectDir.parentFile
+    inputs.files(licensePaths.collect { new File(sourceRoot, it) })
+    outputs.dir(licenseAssets)
+    doLast {
+        licensePaths.each { path ->
+            def destination = licenseAssets.get().file("licenses/${path}").asFile
+            destination.parentFile.mkdirs()
+            java.nio.file.Files.copy(new File(sourceRoot, path).toPath(), destination.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn prepareLegalDocuments
+}
+
+android {
+    namespace = 'app.flash.burstmerge'
+    compileSdk = 36
+    ndkVersion = '28.2.13676358'
+    sourceSets.main.assets.srcDir(licenseAssets)
+
+    defaultConfig {
+        minSdk = 29
+        ndk { abiFilters 'arm64-v8a' }
+        consumerProguardFiles 'consumer-rules.pro'
+        testInstrumentationRunner 'app.flash.burstmerge.CoreInstrumentation'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static',
+                    "-DBURSTMERGE_OPENMP=${providers.gradleProperty('burstmergeOpenmp').getOrElse('ON')}"
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+}

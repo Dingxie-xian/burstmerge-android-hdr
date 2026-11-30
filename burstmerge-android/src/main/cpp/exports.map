@@ -1,0 +1,9 @@
+{
+    global:
+        bm_abi_version;
+        bm_merge_v1;
+        bm_output_view_v1;
+        bm_destroy;
+        Java_app_flash_burstmerge_RawHdr_*;
+    local: *;
+};

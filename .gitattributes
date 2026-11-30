@@ -1,0 +1,11 @@
+# Normalize text in Git and keep upstream license bytes unchanged on every platform.
+* text=auto eol=lf
+LICENSE -text
+vendor/burstmerge/LICENSE -text
+vendor/android-ndk-r28c/NOTICE -text
+vendor/android-ndk-r28c/NOTICE.toolchain -text
+
+# Preserve upstream source line endings and make the Unix wrapper executable.
+vendor/burstmerge/libburstmerge/** text eol=lf
+gradlew text eol=lf
+gradlew.bat text eol=crlf

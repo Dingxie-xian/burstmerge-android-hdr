@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(burstmerge_android LANGUAGES CXX)
+
+set(native "${CMAKE_CURRENT_LIST_DIR}/../../../../src/main/cpp")
+add_subdirectory("${native}/burstmerge" burstmerge)
+add_library(burstmerge_android SHARED bridge.cpp)
+target_include_directories(burstmerge_android PRIVATE "${native}")
+target_link_libraries(burstmerge_android PRIVATE burstmerge_core)
+target_compile_options(burstmerge_android PRIVATE -Wall -Wextra)
+set_target_properties(burstmerge_android PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+set(exports "${CMAKE_CURRENT_LIST_DIR}/exports.map")
+target_link_options(burstmerge_android PRIVATE "-Wl,--version-script=${exports}")
+set_property(TARGET burstmerge_android APPEND PROPERTY LINK_DEPENDS "${exports}")
