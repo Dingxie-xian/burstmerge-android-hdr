@@ -1,8 +1,14 @@
-# BurstMerge RAW HDR
+# BurstMerge Android HDR — RAW Integration
 
-本项目是 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 的 Android 移植与精简，聚焦 CPU Bayer RAW HDR 对齐和融合。当前 Android 和 C 接口只支持两张不同曝光、相同 ISO 的 RAW16；三帧及以上尚未接入或验证，自定义帧数是后续扩展方向。
+本项目是 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 的 Android 移植与精简，聚焦 CPU Bayer RAW HDR 对齐和融合。上游算法具有多帧融合基础；当前 Android 和 C 接口已完成双帧、固定 ISO 的接入与测试。开发者可参考上游流程，按需求在源码基础上扩展其他帧数并进行测试评估。
 
 当前以实际快门时间较短的帧为参考，完成 Standard 局部配准与 Spatial 鲁棒融合。输入使用同一镜头、光学设置和裁切范围。输出为线性 Float32 Bayer，0 为黑，1 为参考帧标称白。保留负值和高光余量。配准失败时仍返回可读的短帧与回退原因。
+
+## 噪声感知 HDR 融合
+
+Spatial 融合结合噪声估计、帧间一致性和曝光权重。在可靠对齐的静态区域，融合多帧有机会降低部分随机噪声；移动、饱和或配准不可靠的区域可能减少比较帧贡献或回退至参考帧，效果随场景而变化。
+
+当前引擎没有独立的后置多帧降噪模块，也没有单独的降噪开关。可选 `noiseProfile` 用于辅助融合的噪声估计；不传入时使用图像估计，并不会关闭噪声判断。`recoverHighlights` 控制 Bayer 高光恢复，与降噪开关无关。
 
 ## 构建
 
