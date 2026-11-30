@@ -1,6 +1,8 @@
 # BurstMerge RAW HDR
 
-双帧、固定 ISO 的 CPU Bayer HDR 引擎。以实际快门时间较短的帧为参考，完成 Standard 局部配准与 Spatial 鲁棒融合。输入使用同一镜头、光学设置和裁切范围。输出为线性 Float32 Bayer，0 为黑，1 为参考帧标称白。保留负值和高光余量。配准失败时仍返回可读的短帧与回退原因。
+本项目是 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 的 Android 移植与精简，聚焦 CPU Bayer RAW HDR 对齐和融合。当前 Android 和 C 接口只支持两张不同曝光、相同 ISO 的 RAW16；三帧及以上尚未接入或验证，自定义帧数是后续扩展方向。
+
+当前以实际快门时间较短的帧为参考，完成 Standard 局部配准与 Spatial 鲁棒融合。输入使用同一镜头、光学设置和裁切范围。输出为线性 Float32 Bayer，0 为黑，1 为参考帧标称白。保留负值和高光余量。配准失败时仍返回可读的短帧与回退原因。
 
 ## 构建
 
@@ -40,7 +42,7 @@ CFA 参数对应完整传感器原点。输出 `cropCfa` 对应裁切后的左�
 
 [burstmerge_c.h](../src/main/cpp/burstmerge/include/burstmerge_c.h) 定义 v1。通过 `bm_merge_v1` 获得拥有输出的句柄，`bm_output_view_v1` 获取只读 Float32 指针及元数据，`bm_destroy(&handle)` 释放并清空句柄。关闭后丢弃所有旧视图。输入始终在同步调用期间借用。
 
-独立 AAR 附带 `libburstmerge_android.so`，导出 JNI 和 v1 C ABI。静态链接使用 `libburstmerge_core.a`。目前两个入口均以实测的双帧模式为准。高光恢复使用的可选 R/G/B 系数只参与 Bayer 裁切恢复。
+独立 AAR 附带 `libburstmerge_android.so`，导出 JNI 和 v1 C ABI。静态链接使用 `libburstmerge_core.a`。目前 Android 接口只接收两帧，C ABI 的 `frame_count` 也必须为 2。高光恢复使用的可选 R/G/B 系数只参与 Bayer 裁切恢复。
 
 项目内构建可用 CMake 的 `add_subdirectory` 指向 `src/main/cpp/burstmerge` 并链接 `burstmerge_core`。使用交付的 ARM64 静态归档时，以 C++ 链接器链接，并传入所用 NDK 对应的 `-fopenmp -static-openmp`。共享库已包含所需运行时。
 
@@ -50,4 +52,4 @@ CFA 参数对应完整传感器原点。输出 `cropCfa` 对应裁切后的左�
 python tools/package_source.py build/outputs/source/burstmerge-engine-source.zip --engine --artifact burstmerge-android/build/outputs/aar/burstmerge-android-release.aar
 ```
 
-源码包含本引擎、固定版上游、保留的 Dense/Frequency 源码、工具链声明、构建脚本和核心测试。发行宿主 APK 时同时保留构建该 APK 的宿主源码和配置。 [本引擎的第三方许可证](THIRD_PARTY_LICENSES.md)
+源码包含本引擎、固定版上游、保留的 Dense/Frequency 源码、工具链声明、构建脚本和核心测试。发行宿主 APK 时同时保留构建该 APK 的宿主源码和配置。 [本引擎的第三方许可证](../THIRD_PARTY_LICENSES.md)

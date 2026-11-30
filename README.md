@@ -1,11 +1,13 @@
 # BurstMerge Android RAW HDR Core
 
-面向 Android ARM64 的双帧 Bayer RAW HDR 合成引擎。它使用两张不同曝光、相同 ISO 的 RAW16，以实际曝光较短的帧作为参考，在 Bayer 域完成局部配准和运动鲁棒融合，输出线性 Float32 Bayer。
+本项目是 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 的 Android 移植与精简，专注于不同曝光的多帧 Bayer RAW 对齐和 HDR 融合。项目将相关能力整理为独立的 C++17 核心和 Android 接口，便于接入其他 RAW 处理流程。
 
-核心基于 [HeMu32/BurstMerge](https://github.com/HeMu32/BurstMerge) 固定版本 `1f845f972b88b35b91333b5de364ff25e9de9600`，保留 Standard 局部 tile 细化与 Spatial Robust Merge。Android 适配支持四位置 CFA、逐位置黑电平、曝光时间、传感器噪声参数和裁切足迹。配准证据不足时返回短曝光结果与明确状态。
+核心基于上游固定版本 `1f845f972b88b35b91333b5de364ff25e9de9600`，保留 Standard 局部 tile 细化与 Spatial Robust Merge。Android 适配支持四位置 CFA、逐位置黑电平、曝光时间、传感器噪声参数和裁切足迹。配准证据不足时返回短曝光结果与明确状态。
+
+**当前实现范围：** Android 和 C 接口目前只接受两张不同曝光、相同 ISO 的 RAW16；三帧及以上的自定义帧数尚未接入或验证。项目的多帧方向不限于双帧，扩展帧数需要完成接口、配准、融合和测试适配。
 
 ```text
-两帧 RAW16 + 采集元数据
+两帧 RAW16 + 采集元数据（当前版本）
     → 解包、校准与四位置 CFA 分离
     → 可选 Bayer 高光恢复
     → 局部配准与可信度检查
@@ -13,7 +15,7 @@
     → Float32 Bayer + 参考曝光信息及处理状态
 ```
 
-输入支持四种标准 Bayer 排列、裁切偏移及不同的行/像素步幅。输出以传感器方向紧密排列，0 表示黑电平，1 表示短曝光的标称白电平，并保留负值和高光余量。引擎的生产入口以两帧为准，默认使用 4 个 CPU 线程。拍摄控制和后续显影由调用方负责。
+输入支持四种标准 Bayer 排列、裁切偏移及不同的行/像素步幅。输出以传感器方向紧密排列，0 表示黑电平，1 表示短曝光的标称白电平，并保留负值和高光余量。当前默认使用 4 个 CPU 线程。拍摄控制和后续显影由调用方负责。
 
 ## 构建
 
