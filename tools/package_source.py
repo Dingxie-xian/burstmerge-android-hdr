@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 def sha256(path):
@@ -39,7 +39,11 @@ def main():
             name = path.relative_to(root).as_posix()
             data = path.read_bytes()
             manifest["files"][name] = hashlib.sha256(data).hexdigest()
-            archive.writestr(name, data)
+            entry = ZipInfo(name)
+            entry.compress_type = ZIP_DEFLATED
+            entry.create_system = 3
+            entry.external_attr = (0o100755 if name == "gradlew" else 0o100644) << 16
+            archive.writestr(entry, data)
         archive.writestr("SOURCE_MANIFEST.json", json.dumps(manifest, indent=2) + "\n")
 
 
